@@ -1,0 +1,57 @@
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbxAWMlN91aXMDtebFPxd1ucbxWB8R4dE-uMFFnZqXRTJ5xP7ydLTsoTr7vvs4Fqojfi/exec";
+
+  // 1. TỰ ĐỘNG ĐỌC MÃ ?id= KHI KHÁCH MỞ LINK
+  window.addEventListener("DOMContentLoaded", async () => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    if (!id) return; // Không có ?id= thì giữ nguyên giao diện để bạn tự gõ tạo thiệp
+
+    // Ẩn khung chỉnh sửa (chỉnh lại selector theo ID khung editor của bạn nếu khác)
+    const editBtn = document.querySelector('button[onclick="openEditModal()"]');
+    if (editBtn) editBtn.style.display = "none";
+
+    try {
+      const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`);
+      const data = await res.json();
+      if (data.status === "ok") {
+        document.getElementById("cardRecipient").textContent = data.recipient;
+        document.getElementById("cardClubName").textContent = data.club;
+        document.getElementById("bodyClubName").textContent = data.club;
+        document.getElementById("sigClubName").textContent = data.club;
+        document.getElementById("coverClubName").textContent = data.club;
+        document.getElementById("cardTheme").textContent = data.theme;
+        document.getElementById("cardTime").textContent = data.time;
+        document.getElementById("cardLocation").textContent = data.location;
+        document.getElementById("cardDressCode").textContent = data.dressCode;
+      }
+    } catch (err) {
+      console.error("Không tải được dữ liệu thiệp:", err);
+    }
+  });
+
+  // 2. HÀM GỌI KHI BẠN BẤM "XUẤT LINK RIÊNG"
+  async function createUniqueInviteLink() {
+    const payload = {
+      recipient: document.getElementById("inputRecipient").value.trim() || "bạn",
+      club: document.getElementById("inputClub").value.trim() || "CLB Nông Sơn Music",
+      theme: document.getElementById("inputTheme").value.trim() || "Giai điệu Kết nối",
+      time: document.getElementById("inputTime").value.trim(),
+      location: document.getElementById("inputLocation").value.trim(),
+      dressCode: document.getElementById("inputDressCode").value.trim()
+    };
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+
+    if (result.status === "ok") {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?id=${result.id}`;
+      await navigator.clipboard.writeText(shareUrl);
+      alert("Đã tạo & sao chép link thiệp mời:\n" + shareUrl);
+    }
+  }
+</script>
